@@ -1,9 +1,31 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Card from '../components/Card'
-import { jobCards } from '../data/jobs'
+
+const API_URL = import.meta.env.VITE_API_URL
 
 const Home = () => {
+  const [jobs, setJobs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(()=> {
+    async function fetchJobs(){
+      try{
+        const res = await fetch(`${API_URL}/api/jobs`)
+        if(!res.ok) throw new Error('Failed to load Jobs')
+        const data = await res.json()
+        setJobs(data)
+      }catch(err){
+        setError(err.message)
+      }finally{
+        setLoading(false)
+      }
+    }
+
+    fetchJobs()
+  },[])
+
   return (
     <div>
       {/* Hero */}
@@ -41,11 +63,14 @@ const Home = () => {
       {/* Featured Jobs */}
       <section>
         <h1 className='font-bold text-2xl sm:text-3xl px-4 md:px-20 pt-10'>Featured Jobs</h1>
-        <div className='flex flex-wrap gap-6 md:gap-4 justify-center md:justify-start px-4 md:px-20 py-10'>
-          {jobCards.map((elem) => (
+        {loading ?
+         ( <p className='p-6 text-center'>Loading Jobs...</p> )
+         : error ? ( <p className='p-6 text-red-500 '>{error}</p> )
+         : (<div className='flex flex-wrap gap-6 md:gap-10 justify-center md:justify-start px-4 md:px-20 py-10'>
+          {jobs.slice(0, 4).map((elem) => (
             <Card
-              key={elem.id}
-              id={elem.id}
+              key={elem._id}
+              id={elem._id}
               logo={elem.logo}
               company={elem.companyName}
               time={elem.time}
@@ -56,7 +81,10 @@ const Home = () => {
               location={elem.location}
             />
           ))}
-        </div>
+        </div>)
+         }
+        
+        
       </section>
     </div>
   )

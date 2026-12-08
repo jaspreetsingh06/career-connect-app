@@ -1,16 +1,40 @@
 import React, { useState } from 'react'
 import Card from '../components/Card'
-import { jobCards } from '../data/jobs'
+import { useEffect } from 'react';
+
+const API_URL = import.meta.env.VITE_API_URL
+
 
 const Jobs = () => {
   const [search, setSearch] = useState("");
   const [jobType, setJobType] = useState("ALL");
   const [experienceCat, setExperience] = useState("ALL")
 
+  const [jobs, setJobs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
   const typesOfJob = ['ALL', 'Full-time', 'Part-time', 'Internship', 'Remote']
   const exp = ['ALL', 'Fresher', '1-3 yrs', '3+ yrs']
 
-  const filteredJobs = jobCards.filter((job) =>
+
+  useEffect(() => {
+    async function fetchJobs(){
+      try{
+        const res = await fetch(`${API_URL}/api/jobs`)
+        if(!res.ok) throw new Error('Failed to load jobs')
+        const data = await res.json()
+        setJobs(data)
+      }catch(err){
+        setError(err.message)
+      }finally{
+        setLoading(false)
+      }
+    }
+
+    fetchJobs()
+  }, [])
+  const filteredJobs = jobs.filter((job) =>
     (job.post.toLowerCase().includes(search.toLowerCase()) || job.companyName.toLowerCase().includes(search.toLowerCase())) &&
     (jobType === "ALL" || job.tag1 === jobType) &&
     (experienceCat === "ALL" || job.experience === experienceCat)
@@ -59,12 +83,16 @@ const Jobs = () => {
           placeholder='Search jobs, company...'
         />
 
-        {filteredJobs.length === 0 ? (
+        {loading ? (
+          <p className='mt-5'>Loading Jobs</p>
+        ) : error ? (
+          <p className='text-red-500 mt-5'>{error}</p>
+        ) : filteredJobs.length === 0 ? (
           <p className='mt-5'>No Jobs Found. Try a different keyword.</p>
         ) : (
           <div className='flex flex-wrap gap-6 mt-5 justify-center md:justify-start'>
             {filteredJobs.map((elem) => (
-              <Card key={elem.id} id={elem.id} logo={elem.logo} company={elem.companyName} time={elem.time} post={elem.post} tag1={elem.tag1} tag2={elem.tag2} pay={elem.pay} location={elem.location} />
+              <Card key={elem._id} id={elem._id} logo={elem.logo} company={elem.companyName} time={elem.time} post={elem.post} tag1={elem.tag1} tag2={elem.tag2} pay={elem.pay} location={elem.location} />
             ))}
           </div>
         )}

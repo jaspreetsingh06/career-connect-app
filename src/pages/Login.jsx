@@ -1,12 +1,18 @@
 import React, { useState } from 'react'
-import { Route, Routes, Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const Login = () => {
+  const { login } = useAuth()
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e){
+  async function handleSubmit(e){
     e.preventDefault();
 
     if(email.trim() === '' || password.trim() === ''){
@@ -20,10 +26,27 @@ const Login = () => {
     }
 
     setError('')
-    console.log({email, password})
+    setLoading(true)
+    try {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({email, password})
+      })
+      const data = await res.json()
+      if(!res.ok) throw new Error(data.message)
 
-    setEmail('')
-    setPassword('')
+      login(data)
+
+      navigate('/jobs')
+      
+    } catch (err) {
+      setError(err.message)
+    }finally{
+      setLoading(false)
+    }
+
+   
   }
 
   return (
@@ -34,11 +57,9 @@ const Login = () => {
           <input value={email} onChange={(e) => setEmail(e.target.value)} className='border-2 py-3 pl-5 rounded-xl border-gray-600 outline-0' type="email" placeholder='Email Id' />
           <input value={password} onChange={(e) => setPassword(e.target.value)} className='border-2 py-3 pl-5 rounded-xl border-gray-600 outline-0' type="password" placeholder='Password' />
           {error && <p className='text-red-500 text-sm'>{error}</p>}
-          <button className='bg-[#020617] text-white rounded-lg font-semibold py-3 hover:scale-105 transform'>Login</button>
+          <button disabled={loading}  type='submit' className='bg-[#020617] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 text-white rounded-lg font-semibold py-3 hover:scale-105 transform'>{loading ? 'Logging in...' : 'Login'}</button>
         </form>
-
-        <a className='text-center ' href="">Forgot Password?</a>
-        <h3 className='text-sm text-center '>Don't have an account?  <Link className='text-blue-600' to={'/signUp'}>Sign Up</Link></h3>
+        <h3 className='text-sm text-center '>Don't have an account?  <Link className='text-blue-600' to={'/signup'}>Sign Up</Link></h3>
       </div>
     </div>
   )

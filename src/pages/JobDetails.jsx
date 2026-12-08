@@ -1,15 +1,43 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { jobCards } from '../data/jobs'
+
+const API_URL = import.meta.env.VITE_API_URL
 
 
 const JobDetails = () => {
+  const [job, setJob] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  
   const { id } = useParams()
-  const job = jobCards.find((job) => job.id === Number(id))
-  if (!job) return <div className='p-6'>
-      <Link className='text-sm' to='/jobs'>← Back to Jobs</Link>
-      <h1>Job not found</h1>
-    </div>
+  
+  useEffect(() => {
+    async function fetchJob(){
+      try{
+        const res = await fetch(`${API_URL}/api/jobs/${id}`)
+        if(!res.ok) throw new Error('Job not found')
+        const data = await res.json()
+        setJob(data)
+      }catch(err){
+        setError(err.message)
+      }finally{
+        setLoading(false)
+      }
+    }
+
+    fetchJob()
+  },[id])
+
+  if(loading) return <p className='p-6'>Loading...</p>
+
+  if(error || !job){
+    <div className='p-6'>
+    <Link className='text-sm' to='/jobs'>← Back to Jobs</Link>
+    <h1>{error || 'Job not found'}</h1>
+  </div>
+  }
 
   return (
     <div className='max-w-3xl  flex flex-col gap-5 bg-white shadow-2xl rounded-3xl p-8 mt-10 mx-4 sm:mx-auto'>
