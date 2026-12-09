@@ -1,79 +1,89 @@
 # 💼 CareerConnect
 
-A responsive job portal frontend built with **React**, **Tailwind CSS** and **React Router**. Browse jobs, search and filter them, and open a dedicated details page for each listing.
+A full-stack job portal built with **React**, **Node.js**, **Express** and **MongoDB**. Browse jobs, search and filter them, view job details, and sign up or log in with JWT authentication.
 
-🔗 **Live Demo:** [career-connect-app-frontend.vercel.app](https://career-connect-app-frontend.vercel.app/)
+🔗 **Live Demo:** [https://careerconnect-js.vercel.app/](https://careerconnect-js.vercel.app/)
+
+🔗 **API:** [https://career-connect-backend-169o.onrender.com/](https://career-connect-backend-169o.onrender.com/)
+
+📦 **Backend repo:** [career-connect-backend](https://github.com/jaspreetsingh06/career-connect-backend)
+
+> ⏳ The backend is hosted on a free tier and may take up to a minute to wake up on the first load.
 
 ![Home](./screenshots/home.png)
 
-> **Status:** Frontend is complete and deployed. Job data is currently mocked (`src/data/jobs.js`). A Node/Express + MongoDB backend with JWT authentication is in progress.
-
 ## ✨ Features
 
-- **Jobs listing** with reusable job cards (logo, company, role, tags, pay, location)
+- **Jobs from a real database:** listings are served by a REST API backed by MongoDB
 - **Live search** by job title or company name
-- **Combined filters**: Job type and Experience work together with search
-- **Empty state** ("No Jobs Found") when nothing matches
+- **Combined filters:** Job type and Experience work together with search
 - **Job details page** with dynamic routing (`/jobs/:id`) and a "Job not found" fallback
-- **Login and Sign Up forms** with controlled inputs and validation (required fields, minimum password length, password match)
-- **Fully responsive** layout: hamburger menu on mobile, stacked layout on small screens
-- **Sticky navbar** and a scrollable jobs area with a fixed filter sidebar on desktop
-- **Logo fallback**: companies without a logo show their first letter in a circle
+- **Authentication:** signup and login with form validation, bcrypt-hashed passwords and JWT
+- **Auth state with Context API:** the navbar shows the user's name and a logout button, and the session survives a refresh
+- **Loading and error states** for every API call
+- **Responsive UI** with a hamburger menu on mobile and a sticky navbar
+- **Logo fallback:** companies without a logo show their first letter in a circle
 
 ## 🛠️ Tech Stack
 
-- React 19 (Vite)
-- Tailwind CSS v4
-- React Router
-- JavaScript (ES6+)
-- Deployed on Vercel
+**Frontend:** React (Vite), Tailwind CSS v4, React Router, Context API
+
+**Backend:** Node.js, Express, MongoDB (Atlas), Mongoose, JWT, bcryptjs
+
+**Deployment:** Vercel (frontend), Render (backend), MongoDB Atlas (database)
 
 ## 🧠 Concepts Used
 
-- `useState` for search, filters, forms and menu toggle
-- Controlled components and form validation
-- Array methods: `map`, `filter`, `find`
-- Combining conditions with `&&` / `||` for multi-filter logic
-- Dynamic routing with `useParams` (URL params are strings, converted with `Number`)
-- Reusable components and props (`Card`)
-- Conditional rendering (ternary and `&&`)
-- Mobile-first responsive design with Tailwind breakpoints
+- `useState`, `useEffect` and `useContext`
+- Fetching data with `fetch` and `async/await`, with `try/catch/finally`
+- Controlled forms and client-side validation
+- Dynamic routing with `useParams`, and navigation with `useNavigate`
+- Global auth state with Context API (`AuthProvider`, `useAuth`)
+- Combined filtering with `filter`, `&&` and `||`
+- JWT authentication flow: signup, login, token stored in localStorage
+- Environment variables with `VITE_API_URL`
 - SPA deployment with a `vercel.json` rewrite so deep links work on refresh
 
 ## 🚀 Getting Started
 
 ```bash
 # Clone the repository
-git clone https://github.com/jaspreetsingh06/career-connect.git
-
-# Go to the project folder
-cd career-connect
+git clone https://github.com/jaspreetsingh06/career-connect-app.git
+cd career-connect-app
 
 # Install dependencies
 npm install
+```
 
+Create a `.env` file in the project root:
+
+```
+VITE_API_URL=http://localhost:5000
+```
+
+```bash
 # Start the development server
 npm run dev
 ```
 
-Open the local URL shown in the terminal (usually `http://localhost:5173`).
+You also need the backend running locally. See the [backend repo](https://github.com/jaspreetsingh06/career-connect-backend) for setup.
 
 ## 📁 Project Structure
 
 ```
-career-connect/
+career-connect-app/
 ├── src/
 │   ├── components/
 │   │   ├── Card.jsx
 │   │   └── Navbar.jsx
+│   ├── context/
+│   │   └── AuthContext.jsx
 │   ├── pages/
 │   │   ├── Home.jsx
 │   │   ├── Jobs.jsx
 │   │   ├── JobDetails.jsx
 │   │   ├── Login.jsx
 │   │   └── SignUp.jsx
-│   ├── data/
-│   │   └── jobs.js
 │   ├── App.jsx
 │   └── main.jsx
 ├── screenshots/
@@ -81,21 +91,38 @@ career-connect/
 └── package.json
 ```
 
+## 🔄 How It Works
+
+1. The React app fetches jobs from the Express API (`GET /api/jobs`) on page load.
+2. Search and filters run in the browser on the fetched list.
+3. On signup, the API hashes the password with bcrypt and saves the user in MongoDB.
+4. On login, the API verifies the password and returns a signed JWT.
+5. The token and user are stored in localStorage and shared through `AuthContext`.
+
 ## 📸 Screenshots
 
 | Jobs (Desktop) | Job Details | Mobile |
 |---|---|---|
 | ![Jobs](./screenshots/jobs.png) | ![Details](./screenshots/details.png) | ![Mobile](./screenshots/mobile.png) |
 
+## ⚠️ Known Limitations
+
+- Jobs are seeded sample data, not real listings
+- The Save and Apply buttons on cards are UI only for now
+- Search and filters run on the client after fetching all jobs
+- The JWT is stored in localStorage (an httpOnly cookie would be more secure)
+
 ## 🔮 Roadmap
 
-- [ ] Backend with Node.js, Express and MongoDB (replace mock data with a REST API)
-- [ ] Authentication with JWT and bcrypt, plus protected routes
-- [ ] Save and Apply to jobs
+- [ ] Save jobs (protected API route plus a Saved Jobs page)
+- [ ] Apply to jobs and track applications
+- [ ] Recruiters can post jobs
+- [ ] Server-side search, filtering and pagination
+- [ ] httpOnly cookie authentication
 - [ ] Connect the Home page search to the Jobs page
-- [ ] Location filter
 
 ## 👤 Author
 
 **Jaspreet Singh**
+
 GitHub: [@jaspreetsingh06](https://github.com/jaspreetsingh06)
