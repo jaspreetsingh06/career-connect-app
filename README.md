@@ -4,7 +4,7 @@ A full-stack job portal built with **React**, **Node.js**, **Express** and **Mon
 
 🔗 **Live Demo:** [https://careerconnect-js.vercel.app/](https://careerconnect-js.vercel.app/)
 
-🔗 **API:** [https://career-connect-backend-169o.onrender.com/](https://career-connect-backend-169o.onrender.com/)
+🔗 **API:** [https://career-connect-backend-169o.onrender.com/api/jobs](https://career-connect-backend-169o.onrender.com/api/jobs)
 
 📦 **Backend repo:** [career-connect-backend](https://github.com/jaspreetsingh06/career-connect-backend)
 
